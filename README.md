@@ -20,11 +20,86 @@ else count <= count;                // holds present value
 
 ## Design / RTL Program
 
+// gedit up_counter.v
+
+module up_counter (
+
+input wire
+
+input wire
+
+// clock clk,
+
+input wire
+
+// asynchronous active-high reset
+
+// count enable // 4-bit count output en, output reg [3:0] count
+
+rst,
+
+);
+
+always @(posedge clk or posedge rst) begin if (rst)
+
+count <= 4'60000;
+
+else if (en)
+
+else
+
+count <= count + 1'b1; // increment, wraps 1111 -> 0000
+
+count <= count;// hold
+
+end endmodule
+
+
 
 
 ## Testbench Program
 
+// gedit tb7.v
 
+module tb7; reg clk, rst, en; wire [3:0] count;
+
+// Instantiate the up-counter up_counter uut ( ); .clk(clk), .rst(rst), .en(en), .count(count)
+
+//---- Clock generation: 10 time-unit period initial clk = 0; always #5 clk = clk;
+
+initial begin
+
+//---- VCD dump setup $dumpfile("up_counter.vcd"); $dumpvars(0, tb7);
+
+// name of the VCD file to be generated
+
+hierarchy
+
+// dump all signals in this testbench
+
+Smonitor("Time-Set rst-Xb clk-ben-b | count=%% (%d)", $time, rst, clk, en, count, count);
+
+//---- Apply asynchronous reset rst = 1; en = 0; #7 rst = 0;
+
+//---- Disable counting: count should hold at e
+
+@(negedge clk); @(negedge clk);
+
+//--- Enable counting and let it run past overflow en = 1; repeat (18) @(negedge clk);
+
+// 18 clocks: 4-bit count wraps around onc
+
+//---- Disable again and confirm the count holds
+
+en = 0; @(negedge clk); @(negedge clk);
+
+//---- Apply reset again mid-simulation rst = 1; @(negedge clk); rst = 0; en = 1; repeat (3) @(negedge clk);
+
+F7
+
+#20 $finish;
+end
+end module
 
 
 ## Operation / Truth Table
@@ -88,6 +163,8 @@ count(next) = count + 1   (when en = 1), wrapping from 1111 to 0000
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected state transition table.
 
 ## Output
+<img width="1220" height="645" alt="image" src="https://github.com/user-attachments/assets/a57b531b-01a8-4002-b625-9aeaae15095a" />
+
 
 
 
